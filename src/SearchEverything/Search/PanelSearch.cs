@@ -1,0 +1,173 @@
+using Il2Cpp;
+using MelonLoader;
+using UnityEngine;
+
+namespace SearchEverything
+{
+    // Open, close, focus and typing refresh for one search box on a game panel.
+    internal sealed class PanelSearch
+    {
+        private readonly string s_objectName;
+        private readonly string s_placeholder;
+        private readonly string s_logName;
+        private readonly System.Action s_onRefresh;
+
+        private bool s_refreshQueued;
+        private bool s_wasTyping;
+        private bool s_closeHeld;
+
+        internal SearchBox Box { get; private set; }
+        internal string Query { get; private set; } = "";
+        internal bool IsTyping => Box != null && Box.IsTyping;
+        internal bool HasQuery => !string.IsNullOrEmpty(Query);
+
+        internal PanelSearch(string objectName, string placeholder, string logName, System.Action onRefresh)
+        {
+            s_objectName = objectName;
+            s_placeholder = placeholder;
+            s_logName = logName;
+            s_onRefresh = onRefresh;
+        }
+
+        // runs before Enable(true), so the first list the game builds already sees an empty search
+        internal void Prepare(bool visible)
+        {
+            if (Box != null)
+            {
+                Box.Unfocus();
+                Box.SetText("");
+                Box.Root.SetActive(visible);
+            }
+            Query = "";
+        }
+
+        internal void Open(Transform parent, Component searchRoot, UISprite backgroundHint, System.Action place)
+        {
+            if (parent == null)
+            {
+                SearchEverythingMod.Warn(s_logName + ": no parent for the search box");
+                return;
+            }
+
+            if (Box == null || Box.Root == null || Box.Root.transform.parent != parent)
+            {
+                Box?.Destroy();
+                Box = SearchBox.Create(parent, s_objectName, s_placeholder, searchRoot, backgroundHint, OnTextChanged, OnClearClicked);
+            }
+            if (Box == null)
+                return;
+
+            Box.Root.SetActive(true);
+            Box.SetText("");
+            Query = "";
+            place?.Invoke();
+        }
+
+        // returns false when the postfix ran after HoldOpen skipped Enable(false)
+        internal bool Close()
+        {
+            // Harmony still runs the postfix when the prefix skipped Enable(false), and then the panel is still open
+            if (s_closeHeld)
+            {
+                s_closeHeld = false;
+                return false;
+            }
+            if (Box != null)
+            {
+                Box.Unfocus();
+                Box.SetText("");
+            }
+            Query = "";
+            s_wasTyping = false;
+            InputLock.Set(false);
+            return true;
+        }
+
+        // closing the panel while the player is typing would eat Escape/Enter, so keep it open until the box is left
+        internal bool HoldOpen()
+        {
+            if (!IsTyping)
+                return false;
+            s_closeHeld = true;
+            return true;
+        }
+
+        internal void OnDestroyed()
+        {
+            InputLock.Set(false);
+            Box?.Detach();
+            Box = null;
+            Query = "";
+            s_wasTyping = false;
+            s_closeHeld = false;
+        }
+
+        internal void Tick(bool active)
+        {
+            if (Box == null || !active)
+                return;
+
+            Box.SyncPlaceholderFontSize();
+            Box.ApplyPendingTabFocus();
+            Box.ToggleFocusOnTab();
+
+            bool typing = IsTyping;
+            if (typing != s_wasTyping)
+            {
+                s_wasTyping = typing;
+                InputLock.Set(typing);
+            }
+
+            if (typing && (KeyBlock.Down(KeyCode.Escape) || KeyBlock.Down(KeyCode.Return) || KeyBlock.Down(KeyCode.KeypadEnter)))
+            {
+                Box.Unfocus();
+                KeyBlock.HoldThisFrame();
+            }
+        }
+
+        private void OnTextChanged()
+        {
+            if (Box == null)
+                return;
+
+            Query = Box.Query;
+
+            if (!s_refreshQueued)
+            {
+                s_refreshQueued = true;
+                MelonCoroutines.Start(RefreshNextFrame());
+            }
+        }
+
+        private void OnClearClicked()
+        {
+            Box.SetText("");
+            Query = "";
+            MelonCoroutines.Start(ClearAndRefocus());
+        }
+
+        private System.Collections.IEnumerator RefreshNextFrame()
+        {
+            yield return null;
+            s_refreshQueued = false;
+            if (Box == null)
+                yield break;
+
+            bool wasTyping = IsTyping;
+            s_onRefresh?.Invoke();
+            if (wasTyping && !IsTyping)
+            {
+                Box.Focus();
+            }
+        }
+
+        // clicking X selects the X button and deselects the input, so refresh and focus again once NGUI is done with the click
+        private System.Collections.IEnumerator ClearAndRefocus()
+        {
+            yield return null;
+            s_onRefresh?.Invoke();
+            yield return null;
+            Box?.Focus();
+        }
+    }
+}
