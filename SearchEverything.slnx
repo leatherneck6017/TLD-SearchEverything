@@ -5,6 +5,8 @@
   </Folder>
   <Folder Name="/Solution Items/imgs/">
     <File Path="imgs/SearchEverything.gif" />
+    <File Path="imgs/thumbnail-4k.png" />
+    <File Path="imgs/thumbnail.png" />
   </Folder>
   <Project Path="src/SearchEverything/SearchEverything.csproj" />
 </Solution>

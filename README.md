@@ -34,7 +34,7 @@ Ingredient search uses the names shown on the recipe, from its dish blueprint: r
 
 ### Backpack and container transfer: item search
 
-A **SEARCH ITEMS** box uses the same vanilla-styled box as the recipe book. In the backpack it sits to the right of the word BACKPACK, vertically centered on the title, with a little gap after the word and before the top mini-nav icons. On the container transfer screen it sits on the right, in the empty area above the container title and weight bar, right-aligned with a small margin from the edge of that column. Type to narrow the list to items whose name contains your text (not case sensitive). The box is empty each time you open the panel, and the current category tab still applies, so you can search inside FOOD or TOOLS.
+A **SEARCH ITEMS** box uses the same vanilla-styled box as the recipe book. In the backpack it sits next to the BACKPACK title, and on the container transfer screen it sits above the container list on the right. Type to narrow the list to items whose name contains your text (not case sensitive). The box is empty each time you open the panel, and the current category tab still applies, so you can search inside FOOD or TOOLS.
 
 The transfer screen has one box, not one per list. Those two lists already share a category tab, and you're usually looking for an item on either side, so the same query filters both the backpack and the container.
 
