@@ -36,20 +36,20 @@ namespace SearchEverything
             s_containerOffsetY = category.CreateEntry("ContainerSearchBoxOffsetY", 0, "Move the container transfer search box up (negative = down), in UI units");
             s_craftingOffsetX = category.CreateEntry("CraftingSearchBoxOffsetX", 0, "Move the crafting search box right (negative = left), in UI units");
             s_craftingOffsetY = category.CreateEntry("CraftingSearchBoxOffsetY", 0, "Move the crafting search box up (negative = down), in UI units");
+            category.SaveToFile(false);
 
+            Settings.OnLoad();
             KeyBlock.IsFocused = () => SearchBox.AnyFocused;
-            KeyBlock.Apply(HarmonyInstance);
         }
 
         // wait until every mod has registered, then decide whether CraftingSearch is already handling the crafting menu
         public override void OnLateInitializeMelon()
         {
             Crafting.CraftingConflict.Detect();
-            if (Crafting.CraftingConflict.Present)
-                Crafting.CraftingPatches.ApplyConflictWarning(HarmonyInstance);
-            else
-                Crafting.CraftingPatches.Apply(HarmonyInstance);
+            Patcher.Startup(HarmonyInstance, Crafting.CraftingConflict.Present);
         }
+
+        public override void OnUpdate() => KeyBlock.Tick();
 
         internal static void Debug(string message)
         {

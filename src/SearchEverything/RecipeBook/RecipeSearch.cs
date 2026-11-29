@@ -61,6 +61,8 @@ namespace SearchEverything.RecipeBook
             s_box.Root.SetActive(true);
             s_box.SetText("");
             Place(panel);
+            if (Settings.AutoFocusRecipeBook)
+                s_box.RequestFocusNextFrame();
         }
 
         // runs after Enable(false)
@@ -113,6 +115,9 @@ namespace SearchEverything.RecipeBook
             s_box.SyncPlaceholderFontSize();
             s_box.ApplyPendingTabFocus();
             s_box.ToggleFocusOnTab();
+            // click-to-focus doesn't go through Focus(), so finish KeyBlock patches here if needed
+            if (IsTyping)
+                KeyBlock.EnsureApplied();
 
             bool typing = IsTyping;
             if (typing != s_wasTyping)
@@ -121,11 +126,24 @@ namespace SearchEverything.RecipeBook
                 InputLock.Set(typing);
             }
 
-            if (typing && (KeyBlock.Down(KeyCode.Escape) || KeyBlock.Down(KeyCode.Return) || KeyBlock.Down(KeyCode.KeypadEnter)))
+            if (typing && KeyBlock.ShiftBackspaceDown())
+            {
+                Clear();
+                KeyBlock.HoldThisFrame();
+            }
+            else if (typing && (KeyBlock.Down(KeyCode.Escape) || KeyBlock.Down(KeyCode.Return) || KeyBlock.Down(KeyCode.KeypadEnter)))
             {
                 s_box.Unfocus();
                 KeyBlock.HoldThisFrame();
             }
+        }
+
+        // same path as the X button
+        private static void Clear()
+        {
+            s_box.SetText("");
+            s_query = "";
+            MelonCoroutines.Start(ClearAndRefocus());
         }
 
         // PassesFilter hooks only look at the text while the game is rebuilding its list
@@ -480,12 +498,7 @@ namespace SearchEverything.RecipeBook
             }
         }
 
-        private static void OnClearClicked()
-        {
-            s_box.SetText("");
-            s_query = "";
-            MelonCoroutines.Start(ClearAndRefocus());
-        }
+        private static void OnClearClicked() => Clear();
 
         // clicking X selects the X button and deselects the input, so refresh and focus again once NGUI is done with the click
         private static System.Collections.IEnumerator ClearAndRefocus()

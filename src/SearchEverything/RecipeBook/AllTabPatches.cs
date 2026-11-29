@@ -9,6 +9,7 @@ namespace SearchEverything.RecipeBook
     {
         private static bool Prefix(Panel_Cooking __instance, bool enable)
         {
+            Patcher.EnsureCooking();
             // typing in the search box must not let a close request through
             if (!enable && RecipeSearch.HoldOpen(__instance))
                 return false;

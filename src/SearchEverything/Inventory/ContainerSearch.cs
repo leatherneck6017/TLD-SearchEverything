@@ -31,6 +31,7 @@ namespace SearchEverything.Inventory
             s_panel = panel;
             var parent = ParentOf(panel);
             s_search.Open(parent, panel, BackgroundHint(panel), () => Place(panel));
+            s_search.MaybeAutoFocus(Settings.AutoFocusContainer);
         }
 
         internal static void Close() => s_search.Close();

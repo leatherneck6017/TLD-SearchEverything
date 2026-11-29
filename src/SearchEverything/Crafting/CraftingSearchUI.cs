@@ -40,6 +40,7 @@ namespace SearchEverything.Crafting
             s_panel = panel;
             var parent = panel.transform.childCount > 0 ? panel.transform.GetChild(0) : panel.transform;
             s_search.Open(parent, panel, null, () => Place(panel));
+            s_search.MaybeAutoFocus(Settings.AutoFocusCrafting);
             SearchCache.BeginWarm(panel);
         }
 

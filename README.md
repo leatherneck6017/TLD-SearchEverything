@@ -29,7 +29,7 @@ A plain search looks at recipe names and ingredients (not case sensitive). The r
 
 Ingredient search uses the names shown on the recipe, from its dish blueprint: required gear, powder and liquid. If a plain cookable lists potable water, that counts too. Cooking tools (the pot or skillet tabs) aren't ingredients.
 
-- Press Tab to focus the box, or Tab again to leave it. While you are typing, game hotkeys (including the one that opens the recipe book) and Escape do nothing to the game. Press Escape or Enter to leave the box, or click the **X** to clear it and keep typing.
+- Press Tab to focus the box, or Tab again to leave it. You can also turn on AUTO-FOCUS RECIPE BOOK in MOD SETTINGS so the box is focused when the recipe book opens. While you are typing, game hotkeys (including the one that opens the recipe book) and Escape do nothing to the game. Press Escape or Enter to leave the box, or click the **X** (or press SHIFT+BACKSPACE) to clear it and keep typing.
 - The box is for mouse and keyboard. It is only added to the journal recipe book, not to the cooking panel at a fire.
 
 ### Backpack and container transfer: item search
@@ -40,7 +40,7 @@ The transfer screen has one box, not one per list. Those two lists already share
 
 Prefixes such as NAME: and ING: are only for the recipe book. In the backpack and on the transfer screen, `NAME:CLOTH` is just the letters to look for in the item's name.
 
-- Press Tab to focus the box, or Tab again to leave it. While you are typing, game hotkeys and Escape do nothing to the game. Press Escape or Enter to leave the box, or click the **X** to clear it and keep typing.
+- Press Tab to focus the box, or Tab again to leave it. You can also turn on AUTO-FOCUS BACKPACK or AUTO-FOCUS CONTAINER TRANSFER in MOD SETTINGS so the box is focused when that panel opens. While you are typing, game hotkeys and Escape do nothing to the game. Press Escape or Enter to leave the box, or click the **X** (or press SHIFT+BACKSPACE) to clear it and keep typing.
 - The boxes are for mouse and keyboard.
 
 ### Crafting: blueprint search
@@ -49,17 +49,19 @@ A **SEARCH BLUEPRINTS (WITH OR WITHOUT A PREFIX)** box sits above the BLUEPRINTS
 
 If Crafting Search is also installed, Search Everything leaves the crafting menu alone so you don't end up with two boxes. Each time you open crafting you'll see **SEARCH EVERYTHING: REMOVE CRAFTINGSEARCH TO USE THE BUILT-IN CRAFTING SEARCH** just above the button legend at the bottom of the menu, and the log will mention it once at startup. Remove CraftingSearch if you want this mod to handle crafting search.
 
-- Press Tab to focus the box, or Tab again to leave it. Escape or Enter also leave it without closing the menu, and typing doesn't fire game hotkeys.
+- Press Tab to focus the box, or Tab again to leave it. You can also turn on AUTO-FOCUS CRAFTING in MOD SETTINGS so the box is focused when the crafting menu opens. Escape or Enter also leave it without closing the menu, and typing doesn't fire game hotkeys. Click the **X** or press SHIFT+BACKSPACE to clear the box and keep typing.
 
 ## Requirements
 
 - The Long Dark v2.60
 - MelonLoader 0.7.2
+- ModSettings
 
 ## Installation
 
 1. Download the latest release and extract it.
-2. Copy the `SearchEverything` folder into your game's `Mods` folder (for example, `E:\SteamLibrary\steamapps\common\TheLongDark\Mods`), so it looks like this:
+2. Install ModSettings if you have not already.
+3. Copy the `SearchEverything` folder into your game's `Mods` folder (for example, `E:\SteamLibrary\steamapps\common\TheLongDark\Mods`), so it looks like this:
 
    ```
    TheLongDark
@@ -70,11 +72,20 @@ If Crafting Search is also installed, Search Everything leaves the crafting menu
    ```
 
    MelonLoader only loads a mod in a subfolder when `manifest.json` is next to the DLL, so keep both files together.
-3. Launch the game.
+4. Launch the game.
 
 ## Settings
 
-Run the game once, then open `UserData/MelonPreferences.cfg` and look for `[SearchEverything]`:
+In-game, open OPTIONS > MOD SETTINGS > SEARCH EVERYTHING (requires ModSettings):
+
+- **AUTO-FOCUS BACKPACK** (default off): when the backpack opens, the SEARCH ITEMS box is focused so you can type right away. Game hotkeys won't work until you press Escape or Enter to leave the box.
+- **AUTO-FOCUS CONTAINER TRANSFER** (default off): the same, for the SEARCH ITEMS box on the container transfer screen.
+- **AUTO-FOCUS RECIPE BOOK** (default off): the same, for the SEARCH RECIPES box in the journal recipe book.
+- **AUTO-FOCUS CRAFTING** (default off): the same, for the SEARCH BLUEPRINTS box in the crafting menu.
+
+These are saved by ModSettings in `UserData/SearchEverything/SearchEverything.json`, and a change applies the next time you open that panel. If CraftingSearch is also installed, AUTO-FOCUS CRAFTING does nothing because this mod isn't handling the crafting box.
+
+Offsets and the debug log are still MelonPreferences. Run the game once, then open `UserData/MelonPreferences.cfg` and look for `[SearchEverything]`:
 
 - `SearchBoxOffsetX` / `SearchBoxOffsetY` (default `0`): move the SEARCH RECIPES box by that many UI units (right and up are positive) if it is not where you want it.
 - `InventorySearchBoxOffsetX` / `InventorySearchBoxOffsetY` (default `0`): the same, for the backpack's SEARCH ITEMS box.
@@ -87,7 +98,7 @@ Run the game once, then open `UserData/MelonPreferences.cfg` and look for `[Sear
 - Hinterland Studio for creating this amazing game
 - Other TLD modders for inspiration and reference materials
 - The TLD Modding Discord server for guidance, testing, and feedback
-- Modding Framework and Libraries: MelonLoader, Harmony (HarmonyLib), and Il2CppInterop
+- Modding Framework and Libraries: MelonLoader, Harmony (HarmonyLib), Il2CppInterop, and ModSettings
 
 ## Building from Source
 

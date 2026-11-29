@@ -222,6 +222,7 @@ namespace SearchEverything
         {
             if (Input == null)
                 return;
+            KeyBlock.EnsureApplied();
             Input.isSelected = true;
             UICamera.selectedObject = Input.gameObject;
             Input.cursorPosition = Input.value != null ? Input.value.Length : 0;
@@ -239,14 +240,30 @@ namespace SearchEverything
             SyncPlaceholderFontSize();
         }
 
-        // re-apply a Tab focus on the following frame, after NGUI or the game has finished with the Tab key
+        // used by Tab and by auto-focus: wait until the next Tick so the key that opened the
+        // panel (I, G, Tab, ...) is not typed into the box or also handled as a close
+        internal void RequestFocusNextFrame()
+        {
+            KeyBlock.EnsureApplied();
+            s_pendingTabFocus = true;
+            KeyBlock.HoldThisFrame();
+        }
+
+        // re-apply a Tab or auto-focus on a later frame, after NGUI or the game has finished with the opening key
         internal void ApplyPendingTabFocus()
         {
             if (!s_pendingTabFocus)
                 return;
+            // wait out the key that opened the panel so it isn't typed into the box
+            if (!string.IsNullOrEmpty(UnityEngine.Input.inputString) || UnityEngine.Input.anyKeyDown)
+            {
+                KeyBlock.HoldThisFrame();
+                return;
+            }
             s_pendingTabFocus = false;
             if (Root != null && Root.activeInHierarchy)
                 Focus();
+            KeyBlock.HoldThisFrame();
         }
 
         // Tab focuses the box, or leaves it if it's already focused. Returns true when Tab was consumed.
@@ -254,6 +271,7 @@ namespace SearchEverything
         {
             if (Input == null || Root == null || !Root.activeInHierarchy)
                 return false;
+            KeyBlock.EnsureApplied();
             if (!KeyBlock.TabDown())
                 return false;
 

@@ -63,6 +63,12 @@ namespace SearchEverything
             place?.Invoke();
         }
 
+        internal void MaybeAutoFocus(bool enabled)
+        {
+            if (enabled)
+                Box?.RequestFocusNextFrame();
+        }
+
         // returns false when the postfix ran after HoldOpen skipped Enable(false)
         internal bool Close()
         {
@@ -110,6 +116,9 @@ namespace SearchEverything
             Box.SyncPlaceholderFontSize();
             Box.ApplyPendingTabFocus();
             Box.ToggleFocusOnTab();
+            // click-to-focus doesn't go through Focus(), so finish KeyBlock patches here if needed
+            if (IsTyping)
+                KeyBlock.EnsureApplied();
 
             bool typing = IsTyping;
             if (typing != s_wasTyping)
@@ -118,11 +127,24 @@ namespace SearchEverything
                 InputLock.Set(typing);
             }
 
-            if (typing && (KeyBlock.Down(KeyCode.Escape) || KeyBlock.Down(KeyCode.Return) || KeyBlock.Down(KeyCode.KeypadEnter)))
+            if (typing && KeyBlock.ShiftBackspaceDown())
+            {
+                Clear();
+                KeyBlock.HoldThisFrame();
+            }
+            else if (typing && (KeyBlock.Down(KeyCode.Escape) || KeyBlock.Down(KeyCode.Return) || KeyBlock.Down(KeyCode.KeypadEnter)))
             {
                 Box.Unfocus();
                 KeyBlock.HoldThisFrame();
             }
+        }
+
+        // same path as the X button
+        private void Clear()
+        {
+            Box.SetText("");
+            Query = "";
+            MelonCoroutines.Start(ClearAndRefocus());
         }
 
         private void OnTextChanged()
@@ -139,12 +161,7 @@ namespace SearchEverything
             }
         }
 
-        private void OnClearClicked()
-        {
-            Box.SetText("");
-            Query = "";
-            MelonCoroutines.Start(ClearAndRefocus());
-        }
+        private void OnClearClicked() => Clear();
 
         private System.Collections.IEnumerator RefreshNextFrame()
         {

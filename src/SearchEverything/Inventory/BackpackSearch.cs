@@ -33,6 +33,7 @@ namespace SearchEverything.Inventory
             s_panel = panel;
             var parent = ParentOf(panel);
             s_search.Open(parent, panel, BackgroundHint(panel), () => Place(panel, log: false));
+            s_search.MaybeAutoFocus(Settings.AutoFocusBackpack);
             // Enable can run before NGUI has finished laying out the title and weight bar
             s_placeFrames = 2;
         }

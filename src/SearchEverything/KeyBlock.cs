@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using Il2Cpp;
@@ -10,9 +11,20 @@ namespace SearchEverything
     // its text from OnGUI events, so typing still works. Our own key checks go through Down, which skips the block.
     internal static class KeyBlock
     {
+        // 2 per frame: at ~16 ms each that's a short ~32 ms bump, spread over ~27 frames after the delay
+        private const int BatchSize = 2;
+        private const float StartDelay = 3f;
+
         private static bool s_bypass;
         private static int s_blockFrame = -1;
         private static int s_tabFrame = -1;
+
+        private static HarmonyLib.Harmony s_harmony;
+        private static List<(MethodInfo method, HarmonyMethod hook)> s_queue;
+        private static int s_next;
+        private static float s_inGameSince = -1f;
+        private static int s_failed;
+        private static string s_firstFailure;
 
         // set by whichever search box is focused
         internal static System.Func<bool> IsFocused;
@@ -41,6 +53,16 @@ namespace SearchEverything
             try { return Input.GetKeyDown(key); }
             finally { s_bypass = false; }
         }
+
+        internal static bool Held(KeyCode key)
+        {
+            s_bypass = true;
+            try { return Input.GetKey(key); }
+            finally { s_bypass = false; }
+        }
+
+        internal static bool ShiftBackspaceDown() =>
+            (Held(KeyCode.LeftShift) || Held(KeyCode.RightShift)) && Down(KeyCode.Backspace);
 
         // Tab is stolen from the game while a search box is open, so we record it here
         internal static bool TabDown()
@@ -92,62 +114,137 @@ namespace SearchEverything
             return Prefix(ref __result);
         }
 
-        internal static void Apply(HarmonyLib.Harmony harmony)
+        // action methods the open panels and overlay hotkeys actually poll. combat, debug, fly-mode
+        // and store methods are left to InputLock (Rewired maps off while typing).
+        private static readonly (string name, System.Type[] args)[] InputManagerMethods =
+        [
+            ("GetKeyDown", [typeof(MonoBehaviour), typeof(KeyCode)]),
+            ("AnyButtonsOrKeysPressed", System.Type.EmptyTypes),
+            ("GetEscapePressed", [typeof(MonoBehaviour)]),
+            ("GetTabLeftPressed", [typeof(MonoBehaviour)]),
+            ("GetTabRightPressed", [typeof(MonoBehaviour)]),
+            ("GetUpPressed", [typeof(MonoBehaviour)]),
+            ("GetDownPressed", [typeof(MonoBehaviour)]),
+            ("GetLeftPressed", [typeof(MonoBehaviour)]),
+            ("GetRightPressed", [typeof(MonoBehaviour)]),
+            ("GetScrollUpPressed", [typeof(MonoBehaviour)]),
+            ("GetScrollDownPressed", [typeof(MonoBehaviour)]),
+            ("GetScrollUpHeld", [typeof(MonoBehaviour)]),
+            ("GetScrollDownHeld", [typeof(MonoBehaviour)]),
+            ("GetContinuePressed", [typeof(MonoBehaviour)]),
+            ("GetDeletePressed", [typeof(MonoBehaviour)]),
+            ("GetOptionsConfirmPressed", [typeof(MonoBehaviour)]),
+            ("GetPauseMenuTogglePressed", [typeof(MonoBehaviour)]),
+            ("GetMenuToolSelectPressed", [typeof(MonoBehaviour)]),
+            ("GetRenamePressed", [typeof(MonoBehaviour)]),
+            ("GetInventoryFilterLeftPressed", [typeof(MonoBehaviour)]),
+            ("GetInventoryFilterRightPressed", [typeof(MonoBehaviour)]),
+            ("GetInventorySortPressed", [typeof(MonoBehaviour)]),
+            ("GetInventoryEquipPressed", [typeof(MonoBehaviour)]),
+            ("GetInventoryExaminePressed", [typeof(MonoBehaviour)]),
+            ("GetInventoryDropPressed", [typeof(MonoBehaviour)]),
+            ("GetInventoryDropReleased", [typeof(MonoBehaviour)]),
+            ("GetInventoryDropHeldDown", [typeof(MonoBehaviour)]),
+            ("GetInventoryAddToSatchelPressed", [typeof(MonoBehaviour)]),
+            ("GetContainerSelectLeftTablePressed", [typeof(MonoBehaviour)]),
+            ("GetContainerSelectRightTablePressed", [typeof(MonoBehaviour)]),
+            ("GetOpenInventoryPressed", [typeof(MonoBehaviour)]),
+            ("GetOpenMapPressed", [typeof(MonoBehaviour)]),
+            ("GetOpenJournalPressed", [typeof(MonoBehaviour)]),
+            ("GetOpenClothingPressed", [typeof(MonoBehaviour)]),
+            ("GetOpenFirstAidPressed", [typeof(MonoBehaviour)]),
+            ("GetOpenActionsPanelPressed", [typeof(MonoBehaviour)]),
+            ("GetOpenActionsPanelHeldDown", [typeof(MonoBehaviour)]),
+            ("GetCookingPressed", [typeof(MonoBehaviour)]),
+            ("GetCraftingPressed", [typeof(MonoBehaviour)]),
+            ("GetQuickSelect1Pressed", [typeof(MonoBehaviour)]),
+            ("GetQuickSelect2Pressed", [typeof(MonoBehaviour)]),
+            ("GetQuickSelect3Pressed", [typeof(MonoBehaviour)]),
+            ("GetQuickSelect4Pressed", [typeof(MonoBehaviour)]),
+            ("GetQuickSavePressed", [typeof(MonoBehaviour)]),
+            ("GetQuickLoadPressed", [typeof(MonoBehaviour)]),
+            ("GetRadialButtonHeldDown", [typeof(MonoBehaviour)]),
+            ("GetCompassPressed", [typeof(MonoBehaviour)]),
+        ];
+
+        private const BindingFlags PublicStatic = BindingFlags.Public | BindingFlags.Static;
+
+        internal static void Arm(HarmonyLib.Harmony harmony) => s_harmony = harmony;
+
+        // once the player is in a save, wait a few seconds, then patch a couple of methods each frame
+        internal static void Tick()
         {
+            if (s_harmony == null || Done)
+                return;
+            if (!InGame())
+                return;
+            if (s_inGameSince < 0f)
+                s_inGameSince = Time.unscaledTime;
+            if (Time.unscaledTime - s_inGameSince < StartDelay)
+                return;
+            EnsureQueue();
+            ApplyBatch(BatchSize);
+        }
+
+        // finish any leftover patches now so keys can't leak while the box is focused
+        internal static void EnsureApplied()
+        {
+            if (s_harmony == null || Done)
+                return;
+            EnsureQueue();
+            ApplyBatch(s_queue.Count - s_next);
+        }
+
+        private static bool Done => s_queue != null && s_next >= s_queue.Count;
+
+        private static bool InGame()
+        {
+            return GameManager.HasPlayerObject() && !GameManager.IsMainMenuActive() && !SceneManager.IsLoading();
+        }
+
+        private static void EnsureQueue()
+        {
+            if (s_queue != null)
+                return;
+
             var prefix = new HarmonyMethod(AccessTools.Method(typeof(KeyBlock), nameof(Prefix)));
             var prefixTab = new HarmonyMethod(AccessTools.Method(typeof(KeyBlock), nameof(PrefixTab)));
             var prefixTabName = new HarmonyMethod(AccessTools.Method(typeof(KeyBlock), nameof(PrefixTabName)));
-            int failed = 0;
-            string firstFailure = null;
+            s_queue = new List<(MethodInfo, HarmonyMethod)>(InputManagerMethods.Length + 6);
 
-            void TryPatch(MethodInfo method, HarmonyMethod hook)
+            foreach (var (name, args) in InputManagerMethods)
+                s_queue.Add((typeof(InputManager).GetMethod(name, PublicStatic, null, args, null), prefix));
+
+            s_queue.Add((AccessTools.Method(typeof(Input), nameof(Input.GetKeyDown), [typeof(KeyCode)]), prefixTab));
+            s_queue.Add((AccessTools.Method(typeof(Input), nameof(Input.GetKey), [typeof(KeyCode)]), prefixTab));
+            s_queue.Add((AccessTools.Method(typeof(Input), nameof(Input.GetKeyUp), [typeof(KeyCode)]), prefixTab));
+            s_queue.Add((AccessTools.Method(typeof(Input), nameof(Input.GetKeyDown), [typeof(string)]), prefixTabName));
+            s_queue.Add((AccessTools.Method(typeof(Input), nameof(Input.GetKey), [typeof(string)]), prefixTabName));
+            s_queue.Add((AccessTools.Method(typeof(Input), nameof(Input.GetKeyUp), [typeof(string)]), prefixTabName));
+        }
+
+        private static void ApplyBatch(int count)
+        {
+            int end = s_next + count;
+            if (end > s_queue.Count)
+                end = s_queue.Count;
+            for (; s_next < end; s_next++)
             {
+                var (method, hook) = s_queue[s_next];
                 if (method == null)
-                    return;
+                    continue;
                 try
                 {
-                    harmony.Patch(method, prefix: hook);
+                    s_harmony.Patch(method, prefix: hook);
                 }
                 catch (System.Exception ex)
                 {
-                    failed++;
-                    firstFailure ??= $"{method.DeclaringType?.Name}.{method.Name}: {ex.Message}";
+                    s_failed++;
+                    s_firstFailure ??= $"{method.DeclaringType?.Name}.{method.Name}: {ex.Message}";
                 }
             }
-
-            foreach (var method in typeof(InputManager).GetMethods(
-                BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
-            {
-                if (IsInputPoll(method))
-                    TryPatch(method, prefix);
-            }
-
-            TryPatch(AccessTools.Method(typeof(Input), nameof(Input.GetKeyDown), [typeof(KeyCode)]), prefixTab);
-            TryPatch(AccessTools.Method(typeof(Input), nameof(Input.GetKey), [typeof(KeyCode)]), prefixTab);
-            TryPatch(AccessTools.Method(typeof(Input), nameof(Input.GetKeyUp), [typeof(KeyCode)]), prefixTab);
-            TryPatch(AccessTools.Method(typeof(Input), nameof(Input.GetKeyDown), [typeof(string)]), prefixTabName);
-            TryPatch(AccessTools.Method(typeof(Input), nameof(Input.GetKey), [typeof(string)]), prefixTabName);
-            TryPatch(AccessTools.Method(typeof(Input), nameof(Input.GetKeyUp), [typeof(string)]), prefixTabName);
-
-            if (failed > 0)
-                SearchEverythingMod.Warn($"Couldn't patch {failed} input method(s) (e.g. {firstFailure}); keys may reach the game or other mods while typing.");
-        }
-
-        private static bool IsInputPoll(MethodInfo method)
-        {
-            if (method == null || method.IsSpecialName || method.ReturnType != typeof(bool))
-                return false;
-
-            string name = method.Name;
-            if (name.IndexOf("Mouse", System.StringComparison.Ordinal) >= 0)
-                return false;
-            if (name == "GetKeycodeCanBeBound" || name == "GetApplicationHasFocus" || name == "GetGamepadEnabled")
-                return false;
-
-            return name is "GetKeyDown" or "GetKey" or "GetKeyUp"
-                or "GetInputActionPressed" or "GetInputActionReleased" or "GetInputActionHeld"
-                || name.EndsWith("Pressed") || name.EndsWith("Released") || name.EndsWith("Held")
-                || name.EndsWith("HeldDown") || name.EndsWith("Down") || name.EndsWith("Up");
+            if (s_next >= s_queue.Count && s_failed > 0)
+                SearchEverythingMod.Warn($"Couldn't patch {s_failed} input method(s) (e.g. {s_firstFailure}); keys may reach the game or other mods while typing.");
         }
     }
 }

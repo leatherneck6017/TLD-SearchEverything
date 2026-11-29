@@ -5,25 +5,32 @@ namespace SearchEverything.Crafting
 {
     internal static class CraftingPatches
     {
-        // applied at LateInitialize only if CraftingSearch is not loaded
-        internal static void Apply(HarmonyLib.Harmony harmony)
+        private static bool s_restApplied;
+
+        internal static void ApplyEnables(HarmonyLib.Harmony harmony)
         {
             var flags = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
             var type = typeof(CraftingPatches);
+            var prefix = new HarmonyMethod(type.GetMethod(nameof(Enable_Prefix), flags));
+            var postfix = new HarmonyMethod(type.GetMethod(nameof(Enable_Postfix), flags));
 
             harmony.Patch(
                 AccessTools.Method(typeof(Panel_Crafting), nameof(Panel_Crafting.Enable), [typeof(bool), typeof(bool)]),
-                prefix: new HarmonyMethod(type.GetMethod(nameof(Enable_Prefix), flags)),
-                postfix: new HarmonyMethod(type.GetMethod(nameof(Enable_Postfix), flags)));
+                prefix: prefix, postfix: postfix);
 
             var enableSimple = AccessTools.Method(typeof(Panel_Crafting), nameof(Panel_Crafting.Enable), [typeof(bool)]);
             if (enableSimple != null)
-            {
-                harmony.Patch(
-                    enableSimple,
-                    prefix: new HarmonyMethod(type.GetMethod(nameof(Enable_Prefix), flags)),
-                    postfix: new HarmonyMethod(type.GetMethod(nameof(Enable_Postfix), flags)));
-            }
+                harmony.Patch(enableSimple, prefix: prefix, postfix: postfix);
+        }
+
+        // ApplyFilter, Update and scroll hooks — first time the crafting panel opens
+        internal static void ApplyRest(HarmonyLib.Harmony harmony)
+        {
+            if (s_restApplied)
+                return;
+            s_restApplied = true;
+            var flags = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
+            var type = typeof(CraftingPatches);
 
             harmony.Patch(
                 AccessTools.Method(typeof(Panel_Crafting), "ApplyFilter"),
@@ -64,6 +71,7 @@ namespace SearchEverything.Crafting
 
         private static bool Enable_Prefix(Panel_Crafting __instance, bool enable)
         {
+            Patcher.EnsureCrafting();
             if (!enable && CraftingSearchUI.HoldOpen())
                 return false;
             if (enable)

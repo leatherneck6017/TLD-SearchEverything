@@ -8,6 +8,7 @@ namespace SearchEverything.Inventory
     {
         private static bool Prefix(Panel_Inventory __instance, bool enable)
         {
+            Patcher.EnsureInventory();
             if (!enable && BackpackSearch.HoldOpen())
                 return false;
             if (enable)
@@ -29,6 +30,7 @@ namespace SearchEverything.Inventory
     {
         private static bool Prefix(Panel_Inventory __instance, bool enable)
         {
+            Patcher.EnsureInventory();
             if (!enable && BackpackSearch.HoldOpen())
                 return false;
             if (enable)
@@ -62,6 +64,7 @@ namespace SearchEverything.Inventory
     {
         private static bool Prefix(Panel_Container __instance, bool enable)
         {
+            Patcher.EnsureContainer();
             if (!enable && ContainerSearch.HoldOpen())
                 return false;
             if (enable)
@@ -83,6 +86,7 @@ namespace SearchEverything.Inventory
     {
         private static bool Prefix(Panel_Container __instance, bool enable)
         {
+            Patcher.EnsureContainer();
             if (!enable && ContainerSearch.HoldOpen())
                 return false;
             if (enable)
