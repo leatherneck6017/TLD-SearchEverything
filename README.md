@@ -10,14 +10,14 @@ QoL additions for finding things in The Long Dark's menus. The mod is built in s
 
 ### Recipe Book: ALL tab
 
-The journal's recipe book normally splits recipes by cooking tool (COOKING POT, COOKING SKILLET, NO TOOL REQUIRED), so you have to check each tab to find a recipe. This adds an **ALL** tab below the other category buttons that lists every recipe once, under the header ALL RECIPES. Sorting by A-Z, time or calories works as usual, and the tab follows the mouse and gamepad navigation like the others. Each recipe in the list also shows a small icon for the cooking tool it needs, so you can tell at a glance whether it takes a COOKING POT, a COOKING SKILLET or no tool.
+The recipe book normally splits recipes by cooking tool (COOKING POT, COOKING SKILLET, NO TOOL REQUIRED), so you have to check each tab to find a recipe. This adds an **ALL** tab below the other category buttons that lists every recipe once, under the header ALL RECIPES. Sorting by A-Z, time or calories works as usual, and the tab follows the mouse and gamepad navigation like the others. Each recipe in the list also shows a small icon for the cooking tool it needs, so you can tell at a glance whether it takes a COOKING POT, a COOKING SKILLET or no tool.
 
-- Only the journal recipe book gets the tab. The cooking panel you open at a fire is unchanged.
+- Only the recipe book gets the tab. The cooking panel you open at a fire is unchanged.
 - Recipes hidden by other mods (for example Blueprint Cleaner) stay hidden.
 
 ### Recipe Book: recipe search
 
-A **SEARCH RECIPES** box sits above the category buttons in the journal recipe book. It uses the same vanilla-styled box the backpack, container transfer and crafting searches share. Click it and type to narrow the list. It works on the ALL tab and on every other tab, and the box is empty each time you open the recipe book.
+A **SEARCH RECIPES** box sits above the category buttons in the recipe book. It uses the same vanilla-styled box the backpack, container transfer and crafting searches share. Click it and type to narrow the list. It works on the ALL tab and on every other tab, and the box is empty each time you open the recipe book.
 
 A plain search looks at recipe names and ingredients (not case sensitive). The rest of what you type is one substring, so `ACORN BANNOCK` only matches text that contains those two words together. To search just one field, start with a prefix (these aren't case sensitive either, and a space after the prefix is fine):
 
@@ -30,7 +30,7 @@ A plain search looks at recipe names and ingredients (not case sensitive). The r
 Ingredient search uses the names shown on the recipe, from its dish blueprint: required gear, powder and liquid. If a plain cookable lists potable water, that counts too. Cooking tools (the pot or skillet tabs) aren't ingredients.
 
 - Press Tab to focus the box, or Tab again to leave it. You can also turn on AUTO-FOCUS RECIPE BOOK in MOD SETTINGS so the box is focused when the recipe book opens. While you are typing, game hotkeys (including the one that opens the recipe book) and Escape do nothing to the game. Press Escape, Enter, or the mouse back button to leave the box, or click the **X** (or press SHIFT+BACKSPACE) to clear it and keep typing.
-- The box is for mouse and keyboard. It is only added to the journal recipe book, not to the cooking panel at a fire.
+- The box is for mouse and keyboard. It is only added to the recipe book, not to the cooking panel at a fire.
 
 ### Backpack and container transfer: item search
 
@@ -80,7 +80,7 @@ In-game, open OPTIONS > MOD SETTINGS > SEARCH EVERYTHING (requires ModSettings):
 
 - **AUTO-FOCUS BACKPACK** (default off): when the backpack opens, the SEARCH ITEMS box is focused so you can type right away. Game hotkeys won't work until you press Escape, Enter, or the mouse back button to leave the box.
 - **AUTO-FOCUS CONTAINER TRANSFER** (default off): the same, for the SEARCH ITEMS box on the container transfer screen.
-- **AUTO-FOCUS RECIPE BOOK** (default off): the same, for the SEARCH RECIPES box in the journal recipe book.
+- **AUTO-FOCUS RECIPE BOOK** (default off): the same, for the SEARCH RECIPES box in the recipe book.
 - **AUTO-FOCUS CRAFTING** (default off): the same, for the SEARCH BLUEPRINTS box in the crafting menu.
 
 These are saved by ModSettings in `Mods/SearchEverything/SearchEverything.json`. If you still have an older `Mods/SearchEverything.json`, it's moved there automatically. A change applies the next time you open that panel. If CraftingSearch is also installed, AUTO-FOCUS CRAFTING does nothing because this mod isn't handling the crafting box.
