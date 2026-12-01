@@ -29,7 +29,7 @@ A plain search looks at recipe names and ingredients (not case sensitive). The r
 
 Ingredient search uses the names shown on the recipe, from its dish blueprint: required gear, powder and liquid. If a plain cookable lists potable water, that counts too. Cooking tools (the pot or skillet tabs) aren't ingredients.
 
-- Press Tab to focus the box, or Tab again to leave it. You can also turn on AUTO-FOCUS RECIPE BOOK in MOD SETTINGS so the box is focused when the recipe book opens. While you are typing, game hotkeys (including the one that opens the recipe book) and Escape do nothing to the game. Press Escape or Enter to leave the box, or click the **X** (or press SHIFT+BACKSPACE) to clear it and keep typing.
+- Press Tab to focus the box, or Tab again to leave it. You can also turn on AUTO-FOCUS RECIPE BOOK in MOD SETTINGS so the box is focused when the recipe book opens. While you are typing, game hotkeys (including the one that opens the recipe book) and Escape do nothing to the game. Press Escape, Enter, or the mouse back button to leave the box, or click the **X** (or press SHIFT+BACKSPACE) to clear it and keep typing.
 - The box is for mouse and keyboard. It is only added to the journal recipe book, not to the cooking panel at a fire.
 
 ### Backpack and container transfer: item search
@@ -40,7 +40,7 @@ The transfer screen has one box, not one per list. Those two lists already share
 
 Prefixes such as NAME: and ING: are only for the recipe book. In the backpack and on the transfer screen, `NAME:CLOTH` is just the letters to look for in the item's name.
 
-- Press Tab to focus the box, or Tab again to leave it. You can also turn on AUTO-FOCUS BACKPACK or AUTO-FOCUS CONTAINER TRANSFER in MOD SETTINGS so the box is focused when that panel opens. While you are typing, game hotkeys and Escape do nothing to the game. Press Escape or Enter to leave the box, or click the **X** (or press SHIFT+BACKSPACE) to clear it and keep typing.
+- Press Tab to focus the box, or Tab again to leave it. You can also turn on AUTO-FOCUS BACKPACK or AUTO-FOCUS CONTAINER TRANSFER in MOD SETTINGS so the box is focused when that panel opens. While you are typing, game hotkeys and Escape do nothing to the game. Press Escape, Enter, or the mouse back button to leave the box, or click the **X** (or press SHIFT+BACKSPACE) to clear it and keep typing.
 - The boxes are for mouse and keyboard.
 
 ### Crafting: blueprint search
@@ -49,7 +49,7 @@ A **SEARCH BLUEPRINTS (WITH OR WITHOUT A PREFIX)** box sits above the BLUEPRINTS
 
 If Crafting Search is also installed, Search Everything leaves the crafting menu alone so you don't end up with two boxes. Each time you open crafting you'll see **SEARCH EVERYTHING: REMOVE CRAFTINGSEARCH TO USE THE BUILT-IN CRAFTING SEARCH** just above the button legend at the bottom of the menu, and the log will mention it once at startup. Remove CraftingSearch if you want this mod to handle crafting search.
 
-- Press Tab to focus the box, or Tab again to leave it. You can also turn on AUTO-FOCUS CRAFTING in MOD SETTINGS so the box is focused when the crafting menu opens. Escape or Enter also leave it without closing the menu, and typing doesn't fire game hotkeys. Click the **X** or press SHIFT+BACKSPACE to clear the box and keep typing.
+- Press Tab to focus the box, or Tab again to leave it. You can also turn on AUTO-FOCUS CRAFTING in MOD SETTINGS so the box is focused when the crafting menu opens. Escape, Enter, or the mouse back button also leave it without closing the menu, and typing doesn't fire game hotkeys. Click the **X** or press SHIFT+BACKSPACE to clear the box and keep typing.
 
 ## Requirements
 
@@ -78,7 +78,7 @@ If Crafting Search is also installed, Search Everything leaves the crafting menu
 
 In-game, open OPTIONS > MOD SETTINGS > SEARCH EVERYTHING (requires ModSettings):
 
-- **AUTO-FOCUS BACKPACK** (default off): when the backpack opens, the SEARCH ITEMS box is focused so you can type right away. Game hotkeys won't work until you press Escape or Enter to leave the box.
+- **AUTO-FOCUS BACKPACK** (default off): when the backpack opens, the SEARCH ITEMS box is focused so you can type right away. Game hotkeys won't work until you press Escape, Enter, or the mouse back button to leave the box.
 - **AUTO-FOCUS CONTAINER TRANSFER** (default off): the same, for the SEARCH ITEMS box on the container transfer screen.
 - **AUTO-FOCUS RECIPE BOOK** (default off): the same, for the SEARCH RECIPES box in the journal recipe book.
 - **AUTO-FOCUS CRAFTING** (default off): the same, for the SEARCH BLUEPRINTS box in the crafting menu.

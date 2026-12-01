@@ -10,19 +10,19 @@ namespace SearchEverything
         }
 
         [Name("Auto-Focus Backpack")]
-        [Description("When the backpack opens, the SEARCH ITEMS box is focused so you can type right away. Game hotkeys won't work until you press Escape or Enter to leave the box.")]
+        [Description("When the backpack opens, the SEARCH ITEMS box is focused so you can type right away. Game hotkeys won't work until you press Escape, Enter, or the mouse back button to leave the box.")]
         public bool autoFocusBackpack = false;
 
         [Name("Auto-Focus Container Transfer")]
-        [Description("When the container transfer screen opens, the SEARCH ITEMS box is focused so you can type right away. Game hotkeys won't work until you press Escape or Enter to leave the box.")]
+        [Description("When the container transfer screen opens, the SEARCH ITEMS box is focused so you can type right away. Game hotkeys won't work until you press Escape, Enter, or the mouse back button to leave the box.")]
         public bool autoFocusContainer = false;
 
         [Name("Auto-Focus Recipe Book")]
-        [Description("When the recipe book opens, the SEARCH RECIPES box is focused so you can type right away. Game hotkeys won't work until you press Escape or Enter to leave the box.")]
+        [Description("When the recipe book opens, the SEARCH RECIPES box is focused so you can type right away. Game hotkeys won't work until you press Escape, Enter, or the mouse back button to leave the box.")]
         public bool autoFocusRecipeBook = false;
 
         [Name("Auto-Focus Crafting")]
-        [Description("When the crafting menu opens, the SEARCH BLUEPRINTS box is focused so you can type right away. Game hotkeys won't work until you press Escape or Enter to leave the box.")]
+        [Description("When the crafting menu opens, the SEARCH BLUEPRINTS box is focused so you can type right away. Game hotkeys won't work until you press Escape, Enter, or the mouse back button to leave the box.")]
         public bool autoFocusCrafting = false;
     }
 

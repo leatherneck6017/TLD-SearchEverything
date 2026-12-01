@@ -64,6 +64,13 @@ namespace SearchEverything
         internal static bool ShiftBackspaceDown() =>
             (Held(KeyCode.LeftShift) || Held(KeyCode.RightShift)) && Down(KeyCode.Backspace);
 
+        // Mouse3/Mouse4 are the side buttons (back/forward). QoL's Alternative Back defaults to
+        // Mouse3 and reads it through InputManager.GetKeyDown, which we block while the box is
+        // focused, so we catch those buttons here the same way as Escape.
+        internal static bool LeaveBoxDown() =>
+            Down(KeyCode.Escape) || Down(KeyCode.Return) || Down(KeyCode.KeypadEnter)
+            || Down(KeyCode.Mouse3) || Down(KeyCode.Mouse4);
+
         // Tab is stolen from the game while a search box is open, so we record it here
         internal static bool TabDown()
         {

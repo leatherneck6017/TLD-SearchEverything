@@ -2,6 +2,12 @@
 
 All notable changes to **Search Everything** will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- The mouse back button (and the other side button) now leaves the focused search box without closing the panel, the same as Escape. This also covers QoL's Alternative Back, which used to do nothing while the box was focused.
+
 ## [1.0.0] - 28-Nov-26
 
 ### Added

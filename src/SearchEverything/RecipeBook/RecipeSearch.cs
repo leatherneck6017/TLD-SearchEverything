@@ -106,7 +106,7 @@ namespace SearchEverything.RecipeBook
             s_closeHeld = false;
         }
 
-        // runs every frame while the panel is up: Tab to focus or leave, Rewired lock, Escape/Enter to leave the box
+        // runs every frame while the panel is up: Tab to focus or leave, Rewired lock, Escape/Enter/mouse back to leave the box
         internal static void Tick(Panel_Cooking panel)
         {
             if (s_box == null || !panel.m_ShowingAsRecipeBook)
@@ -131,7 +131,7 @@ namespace SearchEverything.RecipeBook
                 Clear();
                 KeyBlock.HoldThisFrame();
             }
-            else if (typing && (KeyBlock.Down(KeyCode.Escape) || KeyBlock.Down(KeyCode.Return) || KeyBlock.Down(KeyCode.KeypadEnter)))
+            else if (typing && KeyBlock.LeaveBoxDown())
             {
                 s_box.Unfocus();
                 KeyBlock.HoldThisFrame();

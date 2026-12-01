@@ -132,7 +132,7 @@ namespace SearchEverything
                 Clear();
                 KeyBlock.HoldThisFrame();
             }
-            else if (typing && (KeyBlock.Down(KeyCode.Escape) || KeyBlock.Down(KeyCode.Return) || KeyBlock.Down(KeyCode.KeypadEnter)))
+            else if (typing && KeyBlock.LeaveBoxDown())
             {
                 Box.Unfocus();
                 KeyBlock.HoldThisFrame();
