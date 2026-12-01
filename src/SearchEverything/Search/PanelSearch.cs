@@ -29,19 +29,19 @@ namespace SearchEverything
             s_onRefresh = onRefresh;
         }
 
-        // runs before Enable(true), so the first list the game builds already sees an empty search
-        internal void Prepare(bool visible)
+        // runs before Enable(true), so the first list the game builds already sees this search
+        internal void Prepare(bool visible, string preserved = null)
         {
             if (Box != null)
             {
                 Box.Unfocus();
-                Box.SetText("");
+                Box.SetText(preserved ?? "");
                 Box.Root.SetActive(visible);
             }
-            Query = "";
+            Query = preserved ?? "";
         }
 
-        internal void Open(Transform parent, Component searchRoot, UISprite backgroundHint, System.Action place)
+        internal void Open(Transform parent, Component searchRoot, UISprite backgroundHint, System.Action place, string preserved = null)
         {
             if (parent == null)
             {
@@ -58,8 +58,8 @@ namespace SearchEverything
                 return;
 
             Box.Root.SetActive(true);
-            Box.SetText("");
-            Query = "";
+            Box.SetText(preserved ?? "");
+            Query = preserved ?? "";
             place?.Invoke();
         }
 

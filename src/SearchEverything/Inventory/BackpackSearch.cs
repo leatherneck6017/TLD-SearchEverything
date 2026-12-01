@@ -14,6 +14,8 @@ namespace SearchEverything.Inventory
         private static Panel_Inventory s_panel;
         private static int s_placeFrames;
         private static bool s_loggedPlace;
+        // Enable(false) wipes the box; keep the query when a sub-panel comes back with resetFilter false
+        private static string s_keptQuery;
         private static readonly PanelSearch s_search = new(
             "SearchEverything_BackpackSearch",
             Placeholder,
@@ -22,23 +24,33 @@ namespace SearchEverything.Inventory
 
         internal static bool IsTyping => s_search.IsTyping;
 
-        internal static void Prepare(Panel_Inventory panel)
+        internal static void Prepare(Panel_Inventory panel, bool keepQuery = false)
         {
             s_panel = panel;
-            s_search.Prepare(true);
+            s_search.Prepare(true, keepQuery ? s_keptQuery : null);
+            if (!keepQuery)
+                s_keptQuery = null;
         }
 
-        internal static void Open(Panel_Inventory panel)
+        internal static void Open(Panel_Inventory panel, bool keepQuery = false)
         {
             s_panel = panel;
             var parent = ParentOf(panel);
-            s_search.Open(parent, panel, BackgroundHint(panel), () => Place(panel, log: false));
-            s_search.MaybeAutoFocus(Settings.AutoFocusBackpack);
+            s_search.Open(parent, panel, BackgroundHint(panel), () => Place(panel, log: false), keepQuery ? s_keptQuery : null);
+            // returning from ACTIONS isn't a fresh open
+            if (!keepQuery)
+                s_search.MaybeAutoFocus(Settings.AutoFocusBackpack);
             // Enable can run before NGUI has finished laying out the title and weight bar
             s_placeFrames = 2;
         }
 
-        internal static void Close() => s_search.Close();
+        internal static void Close()
+        {
+            // stash before Close clears, for Enable(true, resetFilter: false) after ACTIONS
+            string query = s_search.Query;
+            if (s_search.Close())
+                s_keptQuery = query;
+        }
 
         internal static bool HoldOpen() => s_search.HoldOpen();
 
@@ -46,6 +58,7 @@ namespace SearchEverything.Inventory
         {
             s_search.OnDestroyed();
             s_panel = null;
+            s_keptQuery = null;
         }
 
         internal static void Tick(Panel_Inventory panel)

@@ -1,13 +1,14 @@
+using System;
+using System.IO;
+using MelonLoader.Utils;
 using ModSettings;
 
 namespace SearchEverything
 {
     internal sealed class SearchEverythingSettings : JsonModSettings
     {
-        public SearchEverythingSettings()
-            : base(System.IO.Path.Combine("SearchEverything", "SearchEverything.json"))
-        {
-        }
+        // keep the json next to the dll in Mods/SearchEverything instead of the Mods root
+        public SearchEverythingSettings() : base(Path.Combine("SearchEverything", "SearchEverything")) { }
 
         [Name("Auto-Focus Backpack")]
         [Description("When the backpack opens, the SEARCH ITEMS box is focused so you can type right away. Game hotkeys won't work until you press Escape, Enter, or the mouse back button to leave the box.")]
@@ -37,7 +38,24 @@ namespace SearchEverything
 
         internal static void OnLoad()
         {
-            Page = new SearchEverythingSettings();
+            string dir = Path.Combine(MelonEnvironment.ModsDirectory, "SearchEverything");
+            string dest = Path.Combine(dir, "SearchEverything.json");
+            string legacy = Path.Combine(MelonEnvironment.ModsDirectory, "SearchEverything.json");
+            Directory.CreateDirectory(dir);
+            // move an older Mods/SearchEverything.json into the folder if we haven't already
+            if (File.Exists(legacy) && !File.Exists(dest))
+                File.Move(legacy, dest);
+            try
+            {
+                Page = new SearchEverythingSettings();
+            }
+            catch (Exception e)
+            {
+                // an unreadable json would leave us with no settings, so start fresh
+                MelonLoader.MelonLogger.Warning("Couldn't read SearchEverything.json, resetting to defaults: " + e.GetBaseException().Message);
+                File.Delete(dest);
+                Page = new SearchEverythingSettings();
+            }
             Page.AddToModSettings("Search Everything");
         }
     }

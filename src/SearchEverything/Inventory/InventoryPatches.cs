@@ -6,20 +6,20 @@ namespace SearchEverything.Inventory
     [HarmonyPatch(typeof(Panel_Inventory), nameof(Panel_Inventory.Enable), typeof(bool), typeof(bool))]
     internal static class Panel_Inventory_Enable
     {
-        private static bool Prefix(Panel_Inventory __instance, bool enable)
+        private static bool Prefix(Panel_Inventory __instance, bool enable, bool resetFilter)
         {
             Patcher.EnsureInventory();
             if (!enable && BackpackSearch.HoldOpen())
                 return false;
             if (enable)
-                BackpackSearch.Prepare(__instance);
+                BackpackSearch.Prepare(__instance, keepQuery: !resetFilter);
             return true;
         }
 
-        private static void Postfix(Panel_Inventory __instance, bool enable)
+        private static void Postfix(Panel_Inventory __instance, bool enable, bool resetFilter)
         {
             if (enable)
-                BackpackSearch.Open(__instance);
+                BackpackSearch.Open(__instance, keepQuery: !resetFilter);
             else
                 BackpackSearch.Close();
         }

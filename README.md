@@ -1,6 +1,6 @@
 # Search Everything
 
-Quality-of-life additions for finding things in The Long Dark's menus. The mod is built in separate features so more can be added over time.
+QoL additions for finding things in The Long Dark's menus. The mod is built in separate features so more can be added over time.
 
 ![Search Everything](imgs/SearchEverything.gif)
 
@@ -10,7 +10,7 @@ Quality-of-life additions for finding things in The Long Dark's menus. The mod i
 
 ### Recipe Book: ALL tab
 
-The journal's recipe book normally splits recipes by cooking tool (COOKING POT, COOKING SKILLET, NO TOOL REQUIRED), so you have to check each tab to find a recipe. This adds an **ALL** tab below the other category buttons that lists every recipe once, under the header ALL RECIPES. Sorting by A-Z, time or calories works as usual, and the tab follows the mouse and gamepad navigation like the others.
+The journal's recipe book normally splits recipes by cooking tool (COOKING POT, COOKING SKILLET, NO TOOL REQUIRED), so you have to check each tab to find a recipe. This adds an **ALL** tab below the other category buttons that lists every recipe once, under the header ALL RECIPES. Sorting by A-Z, time or calories works as usual, and the tab follows the mouse and gamepad navigation like the others. Each recipe in the list also shows a small icon for the cooking tool it needs, so you can tell at a glance whether it takes a COOKING POT, a COOKING SKILLET or no tool.
 
 - Only the journal recipe book gets the tab. The cooking panel you open at a fire is unchanged.
 - Recipes hidden by other mods (for example Blueprint Cleaner) stay hidden.
@@ -34,7 +34,7 @@ Ingredient search uses the names shown on the recipe, from its dish blueprint: r
 
 ### Backpack and container transfer: item search
 
-A **SEARCH ITEMS** box uses the same vanilla-styled box as the recipe book. In the backpack it sits next to the BACKPACK title, and on the container transfer screen it sits above the container list on the right. Type to narrow the list to items whose name contains your text (not case sensitive). The box is empty each time you open the panel, and the current category tab still applies, so you can search inside FOOD or TOOLS.
+A **SEARCH ITEMS** box uses the same vanilla-styled box as the recipe book. In the backpack it sits next to the BACKPACK title, and on the container transfer screen it sits above the container list on the right. Type to narrow the list to items whose name contains your text (not case sensitive). The box is empty each time you open the backpack or the transfer screen, and the current category tab still applies, so you can search inside FOOD or TOOLS. Coming back from an item's ACTIONS screen in the backpack keeps your search; closing and reopening the backpack still clears it.
 
 The transfer screen has one box, not one per list. Those two lists already share a category tab, and you're usually looking for an item on either side, so the same query filters both the backpack and the container.
 
@@ -83,7 +83,7 @@ In-game, open OPTIONS > MOD SETTINGS > SEARCH EVERYTHING (requires ModSettings):
 - **AUTO-FOCUS RECIPE BOOK** (default off): the same, for the SEARCH RECIPES box in the journal recipe book.
 - **AUTO-FOCUS CRAFTING** (default off): the same, for the SEARCH BLUEPRINTS box in the crafting menu.
 
-These are saved by ModSettings in `UserData/SearchEverything/SearchEverything.json`, and a change applies the next time you open that panel. If CraftingSearch is also installed, AUTO-FOCUS CRAFTING does nothing because this mod isn't handling the crafting box.
+These are saved by ModSettings in `Mods/SearchEverything/SearchEverything.json`. If you still have an older `Mods/SearchEverything.json`, it's moved there automatically. A change applies the next time you open that panel. If CraftingSearch is also installed, AUTO-FOCUS CRAFTING does nothing because this mod isn't handling the crafting box.
 
 Offsets and the debug log are still MelonPreferences. Run the game once, then open `UserData/MelonPreferences.cfg` and look for `[SearchEverything]`:
 
