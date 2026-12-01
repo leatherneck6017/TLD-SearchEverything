@@ -15,7 +15,7 @@ All notable changes to **Search Everything** will be documented in this file.
 
 ### Added
 
-- Recipe book: a new ALL tab under the category buttons in the journal recipe book. It lists every recipe from the COOKING POT, COOKING SKILLET and NO TOOL REQUIRED tabs once, under the header ALL RECIPES. Sorting (A-Z, time, calories) works as it does on the other tabs.
+- Recipe book: a new ALL tab under the category buttons in the recipe book. It lists every recipe from the COOKING POT, COOKING SKILLET and NO TOOL REQUIRED tabs once, under the header ALL RECIPES. Sorting (A-Z, time, calories) works as it does on the other tabs.
 - Recipe book: a SEARCH RECIPES box above the category buttons, using the same vanilla-styled box the other menus share. A plain search filters by recipe name or ingredients; NAME: and ING: / INGREDIENT: prefixes (plus the ! / / \ variants) narrow it to one field. The box is cleared whenever the recipe book opens, and typing in it doesn't trigger game hotkeys or close the panel.
 - Recipe book: every row in the ALL list shows the cooking pot, cooking skillet or no tool icon for the tab it belongs to.
 - Backpack and container transfer: a SEARCH ITEMS box. In the backpack it sits next to the BACKPACK title, and on the container transfer screen it sits above the container list on the right. A plain search filters by item name (the current category still applies). The transfer screen uses one box for both lists. Prefixes stay on the recipe book and crafting menu.
