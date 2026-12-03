@@ -137,6 +137,41 @@ namespace SearchEverything.RecipeBook
         }
     }
 
+    // the detail pane and warning use the selected tab's pot and gear data; ALL has none, so borrow the tab this recipe belongs to
+    [HarmonyPatch(typeof(Panel_Cooking), "UpdateCookableItem")]
+    internal static class Panel_Cooking_UpdateCookableItem
+    {
+        private static bool s_applied;
+        private static int s_index;
+        private static CookingPotItem s_pot;
+
+        private static void Prefix(Panel_Cooking __instance)
+        {
+            if (s_applied || !AllTab.IsSelected())
+                return;
+            var tab = AllTab.RealTabFor(__instance.GetSelectedCookableItem());
+            if (tab == null)
+                return;
+            int index = __instance.m_ValidFilterButtons.IndexOf(tab);
+            if (index < 0)
+                return;
+            s_index = __instance.m_SelectedFilterIndex;
+            s_pot = __instance.m_CookingPotInteractedWith;
+            __instance.m_SelectedFilterIndex = index;
+            __instance.m_CookingPotInteractedWith = tab.GetCookingPotItem();
+            s_applied = true;
+        }
+
+        private static void Finalizer(Panel_Cooking __instance)
+        {
+            if (!s_applied)
+                return;
+            __instance.m_SelectedFilterIndex = s_index;
+            __instance.m_CookingPotInteractedWith = s_pot;
+            s_applied = false;
+        }
+    }
+
     // rows in the ALL list show their availability against the tool that recipe belongs to, plus that tool's icon
     [HarmonyPatch(typeof(CookableListItem), nameof(CookableListItem.SetCookable))]
     internal static class CookableListItem_SetCookable

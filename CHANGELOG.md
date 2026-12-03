@@ -2,6 +2,12 @@
 
 All notable changes to **Search Everything** will be documented in this file.
 
+## [1.0.1] - 2026-12-02
+
+### Fixed
+
+- Fixed an error spam when switching to the ALL tab in the recipe book. Cook times and warnings on the detail pane now follow the pot, skillet, or no-tool tab the selected recipe belongs to, the same as the row icons already did.
+
 ## [1.0.0] - 01-Dec-26
 
 ### Fixed

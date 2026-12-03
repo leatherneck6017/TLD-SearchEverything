@@ -60,6 +60,7 @@ namespace SearchEverything
                 typeof(RecipeBook.FilterButton_GetCookingPotItemName),
                 typeof(RecipeBook.FilterButton_IsValidFilter),
                 typeof(RecipeBook.FilterButton_IsGearItemInFilter),
+                typeof(RecipeBook.Panel_Cooking_UpdateCookableItem),
                 typeof(RecipeBook.CookableListItem_SetCookable),
                 typeof(RecipeBook.Panel_Cooking_RefreshFoodList),
                 typeof(RecipeBook.Panel_Cooking_Update),

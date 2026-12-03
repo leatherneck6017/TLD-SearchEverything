@@ -135,17 +135,20 @@ namespace SearchEverything.RecipeBook
             return false;
         }
 
+        // the first real tab that lists this recipe
+        internal static CookingToolPanelFilterButton RealTabFor(CookableItem item)
+        {
+            foreach (var button in RealTabs())
+                if (button.PassesFilter(item))
+                    return button;
+            return null;
+        }
+
         // the cooking tool of the first real tab that lists this recipe, so the row's availability icon is judged against the right tool
         internal static CookingPotItem ToolFor(CookableItem item, CookingPotItem fallback)
         {
-            foreach (var button in RealTabs())
-            {
-                if (!button.PassesFilter(item))
-                    continue;
-                var tool = button.GetCookingPotItem();
-                return tool != null ? tool : fallback;
-            }
-            return fallback;
+            var tool = RealTabFor(item)?.GetCookingPotItem();
+            return tool != null ? tool : fallback;
         }
 
         // the tab icon for this recipe; some recipes are listed under a tool tab and NO TOOL REQUIRED, and no tool wins
