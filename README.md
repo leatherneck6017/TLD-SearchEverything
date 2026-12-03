@@ -1,5 +1,8 @@
 # Search Everything
 
+[![Total Downloads](https://img.shields.io/github/downloads/leatherneck6017/TLD-SearchEverything/total.svg?label=total%20downloads)](https://github.com/leatherneck6017/TLD-SearchEverything/releases)
+[![Latest Downloads](https://img.shields.io/github/downloads/leatherneck6017/TLD-SearchEverything/latest/total.svg?label=latest%20downloads)](https://github.com/leatherneck6017/TLD-SearchEverything/releases/latest)
+
 QoL additions for finding things in The Long Dark's menus. The mod is built in separate features so more can be added over time.
 
 ![Search Everything](imgs/SearchEverything.gif)
