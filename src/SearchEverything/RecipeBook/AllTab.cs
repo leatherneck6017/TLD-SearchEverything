@@ -76,6 +76,23 @@ namespace SearchEverything.RecipeBook
             return index >= 0 && index < buttons.Count && buttons[index] == s_all;
         }
 
+        // clones the ALL tab ahead of the first open, hidden and not in the tab list until Prepare adds it.
+        // true only if it was built this call
+        internal static bool Prebuild()
+        {
+            if (s_all != null)
+                return false;
+            if (!InterfaceManager.TryGetPanel<Panel_Cooking>(out var panel) || panel == null)
+                return false;
+            var buttons = panel.m_FilterButtons;
+            if (buttons == null || buttons.Count == 0)
+                return false;
+            s_panel = panel;
+            s_all = Create(panel);
+            RootOf(s_all).SetActive(false);
+            return true;
+        }
+
         // runs before Panel_Cooking.Enable(true): journal recipe book gets the tab, the cooking panel at a fire does not
         internal static void Prepare(Panel_Cooking panel)
         {
@@ -88,7 +105,8 @@ namespace SearchEverything.RecipeBook
                     s_all = Create(panel);
                 if (!buttons.Contains(s_all))
                     buttons.Add(s_all);
-                s_all.gameObject.SetActive(true);
+                // the button root may be a parent of the filter component, and Prebuild hides that root
+                RootOf(s_all).SetActive(true);
             }
             else if (s_all != null)
             {

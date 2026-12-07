@@ -49,7 +49,7 @@ namespace SearchEverything
             Patcher.Startup(HarmonyInstance, Crafting.CraftingConflict.Present);
         }
 
-        public override void OnUpdate() => KeyBlock.Tick();
+        public override void OnUpdate() => Prewarm.Tick();
 
         internal static void Debug(string message)
         {

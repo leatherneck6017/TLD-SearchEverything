@@ -11,10 +11,6 @@ namespace SearchEverything
     // its text from OnGUI events, so typing still works. Our own key checks go through Down, which skips the block.
     internal static class KeyBlock
     {
-        // 2 per frame: at ~16 ms each that's a short ~32 ms bump, spread over ~27 frames after the delay
-        private const int BatchSize = 2;
-        private const float StartDelay = 3f;
-
         private static bool s_bypass;
         private static int s_blockFrame = -1;
         private static int s_tabFrame = -1;
@@ -22,7 +18,6 @@ namespace SearchEverything
         private static HarmonyLib.Harmony s_harmony;
         private static List<(MethodInfo method, HarmonyMethod hook)> s_queue;
         private static int s_next;
-        private static float s_inGameSince = -1f;
         private static int s_failed;
         private static string s_firstFailure;
 
@@ -178,21 +173,6 @@ namespace SearchEverything
 
         internal static void Arm(HarmonyLib.Harmony harmony) => s_harmony = harmony;
 
-        // once the player is in a save, wait a few seconds, then patch a couple of methods each frame
-        internal static void Tick()
-        {
-            if (s_harmony == null || Done)
-                return;
-            if (!InGame())
-                return;
-            if (s_inGameSince < 0f)
-                s_inGameSince = Time.unscaledTime;
-            if (Time.unscaledTime - s_inGameSince < StartDelay)
-                return;
-            EnsureQueue();
-            ApplyBatch(BatchSize);
-        }
-
         // finish any leftover patches now so keys can't leak while the box is focused
         internal static void EnsureApplied()
         {
@@ -203,11 +183,6 @@ namespace SearchEverything
         }
 
         private static bool Done => s_queue != null && s_next >= s_queue.Count;
-
-        private static bool InGame()
-        {
-            return GameManager.HasPlayerObject() && !GameManager.IsMainMenuActive() && !SceneManager.IsLoading();
-        }
 
         private static void EnsureQueue()
         {
@@ -228,6 +203,18 @@ namespace SearchEverything
             s_queue.Add((AccessTools.Method(typeof(Input), nameof(Input.GetKeyDown), [typeof(string)]), prefixTabName));
             s_queue.Add((AccessTools.Method(typeof(Input), nameof(Input.GetKey), [typeof(string)]), prefixTabName));
             s_queue.Add((AccessTools.Method(typeof(Input), nameof(Input.GetKeyUp), [typeof(string)]), prefixTabName));
+        }
+
+        // one input patch; true if one was applied
+        internal static bool ApplyNext()
+        {
+            if (s_harmony == null)
+                return false;
+            EnsureQueue();
+            if (Done)
+                return false;
+            ApplyBatch(1);
+            return true;
         }
 
         private static void ApplyBatch(int count)

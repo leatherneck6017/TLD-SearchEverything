@@ -5,8 +5,6 @@ namespace SearchEverything.Crafting
 {
     internal static class CraftingPatches
     {
-        private static bool s_restApplied;
-
         internal static void ApplyEnables(HarmonyLib.Harmony harmony)
         {
             var flags = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
@@ -23,25 +21,22 @@ namespace SearchEverything.Crafting
                 harmony.Patch(enableSimple, prefix: prefix, postfix: postfix);
         }
 
-        // ApplyFilter, Update and scroll hooks — first time the crafting panel opens
-        internal static void ApplyRest(HarmonyLib.Harmony harmony)
+        // ApplyFilter, Update and scroll hooks, one patch per step so Prewarm can spread them
+        internal static void AddRestSteps(HarmonyLib.Harmony harmony, System.Action<System.Action> add)
         {
-            if (s_restApplied)
-                return;
-            s_restApplied = true;
             var flags = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
             var type = typeof(CraftingPatches);
 
-            harmony.Patch(
+            add(() => harmony.Patch(
                 AccessTools.Method(typeof(Panel_Crafting), "ApplyFilter"),
                 prefix: new HarmonyMethod(type.GetMethod(nameof(ApplyFilter_Prefix), flags)),
-                postfix: new HarmonyMethod(type.GetMethod(nameof(ApplyFilter_Postfix), flags)));
+                postfix: new HarmonyMethod(type.GetMethod(nameof(ApplyFilter_Postfix), flags))));
 
-            harmony.Patch(
+            add(() => harmony.Patch(
                 AccessTools.Method(typeof(Panel_Crafting), "Update"),
-                prefix: new HarmonyMethod(type.GetMethod(nameof(Update_Prefix), flags)));
+                prefix: new HarmonyMethod(type.GetMethod(nameof(Update_Prefix), flags))));
 
-            ScrollListSync.PatchScrollBehaviour(harmony);
+            ScrollListSync.AddPatchSteps(harmony, add);
         }
 
         // only the warning hook is applied when CraftingSearch is already loaded

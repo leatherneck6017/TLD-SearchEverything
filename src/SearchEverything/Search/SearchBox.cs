@@ -356,7 +356,8 @@ namespace SearchEverything
 
         private static void CreateBackground(GameObject clone, Component searchRoot, UISprite hint)
         {
-            var source = FindBackgroundSource(searchRoot, hint);
+            // the atlas is the same for every box, so only the first box pays for the search
+            var source = s_atlas != null ? null : FindBackgroundSource(searchRoot, hint);
             if (source != null)
             {
                 s_atlas = source.atlas;

@@ -40,7 +40,7 @@ namespace SearchEverything.Crafting
         private static System.Reflection.MethodInfo _refreshSelMethod;
         private static bool _refreshSelResolved;
 
-        internal static void PatchScrollBehaviour(HarmonyLib.Harmony harmony)
+        internal static void AddPatchSteps(HarmonyLib.Harmony harmony, System.Action<System.Action> add)
         {
             var flags = InstanceMemberFlags | System.Reflection.BindingFlags.DeclaredOnly;
             var postfix = new HarmonyLib.HarmonyMethod(typeof(ScrollListSync).GetMethod(
@@ -52,14 +52,18 @@ namespace SearchEverything.Crafting
                 if (method.IsSpecialName || System.Array.IndexOf(TrackedScrollMethods, method.Name) < 0)
                     continue;
 
-                try
+                var target = method;
+                add(() =>
                 {
-                    harmony.Patch(method, postfix: postfix);
-                }
-                catch
-                {
-                    // Skip methods Harmony cannot patch in IL2CPP
-                }
+                    try
+                    {
+                        harmony.Patch(target, postfix: postfix);
+                    }
+                    catch
+                    {
+                        // Skip methods Harmony cannot patch in IL2CPP
+                    }
+                });
             }
         }
 

@@ -65,6 +65,23 @@ namespace SearchEverything.RecipeBook
                 s_box.RequestFocusNextFrame();
         }
 
+        // builds the box ahead of the first open and leaves it hidden until Open shows it.
+        // true only if it was built this call
+        internal static bool Prebuild()
+        {
+            if (!InterfaceManager.TryGetPanel<Panel_Cooking>(out var panel) || panel == null || panel.m_RecipesHeader == null)
+                return false;
+            var parent = panel.m_RecipesHeader.transform.parent;
+            if (s_box != null && s_box.Root != null && s_box.Root.transform.parent == parent)
+                return false;
+            s_box?.Destroy();
+            s_box = SearchBox.Create(parent, "SearchEverything_RecipeSearch", Placeholder, panel, BackgroundHint(panel), OnTextChanged, OnClearClicked);
+            if (s_box == null)
+                return false;
+            s_box.Root.SetActive(false);
+            return true;
+        }
+
         // runs after Enable(false)
         internal static void Close()
         {

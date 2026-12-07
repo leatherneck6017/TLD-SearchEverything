@@ -44,6 +44,18 @@ namespace SearchEverything.Crafting
             SearchCache.BeginWarm(panel);
         }
 
+        // true only if the box was built this call
+        internal static bool Prebuild()
+        {
+            if (CraftingConflict.Present)
+                return false;
+            if (!InterfaceManager.TryGetPanel<Panel_Crafting>(out var panel) || panel == null)
+                return false;
+            s_panel = panel;
+            var parent = panel.transform.childCount > 0 ? panel.transform.GetChild(0) : panel.transform;
+            return s_search.Prebuild(parent, panel, null);
+        }
+
         internal static void Close()
         {
             NameSearch.RestoreDetailRoots();

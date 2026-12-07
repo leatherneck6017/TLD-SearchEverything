@@ -3,11 +3,29 @@ using HarmonyLib;
 namespace SearchEverything
 {
     // MelonLoader's automatic PatchAll is disabled. Enable hooks go on at LateInitialize;
-    // the rest of each panel is patched the first time that panel opens.
+    // the rest of each panel is patched one patch per frame by Prewarm after a save loads,
+    // or by the panel's Enable prefix if it opens before its turn.
     internal static class Patcher
     {
         private static HarmonyLib.Harmony s_harmony;
-        private static bool s_inventory, s_container, s_cooking, s_crafting;
+        private static Group s_inventory, s_container, s_cooking, s_crafting;
+        private static Group[] s_groups;
+
+        private sealed class Group
+        {
+            private readonly System.Collections.Generic.List<System.Action> steps = new();
+            private int next;
+
+            internal bool Done => next >= steps.Count;
+            internal void Add(System.Action step) => steps.Add(step);
+            internal void ApplyNext() => steps[next++]();
+
+            internal void ApplyRest()
+            {
+                while (!Done)
+                    ApplyNext();
+            }
+        }
 
         internal static void Startup(HarmonyLib.Harmony harmony, bool craftingConflict)
         {
@@ -23,35 +41,20 @@ namespace SearchEverything
             else
                 Crafting.CraftingPatches.ApplyEnables(harmony);
             KeyBlock.Arm(harmony);
+            BuildQueue(craftingConflict);
         }
 
-        internal static void EnsureInventory()
+        // panel patches first (they're what hit on first open), then the search boxes, then KeyBlock
+        private static void BuildQueue(bool craftingConflict)
         {
-            if (s_inventory)
-                return;
-            s_inventory = true;
-            Patch(
+            s_inventory = ClassGroup(
                 typeof(Inventory.Panel_Inventory_Update),
                 typeof(Inventory.Panel_Inventory_UpdateFilteredInventoryList));
-        }
-
-        internal static void EnsureContainer()
-        {
-            if (s_container)
-                return;
-            s_container = true;
-            Patch(
+            s_container = ClassGroup(
                 typeof(Inventory.Panel_Container_Update),
                 typeof(Inventory.Panel_Container_UpdateFilteredInventoryList),
                 typeof(Inventory.Panel_Container_UpdateFilteredContainerList));
-        }
-
-        internal static void EnsureCooking()
-        {
-            if (s_cooking)
-                return;
-            s_cooking = true;
-            Patch(
+            s_cooking = ClassGroup(
                 typeof(RecipeBook.CategoryNavigation_OnNavigationChanged),
                 typeof(RecipeBook.Panel_Cooking_UpdateFilterIndex),
                 typeof(RecipeBook.FilterButton_FilterName),
@@ -65,15 +68,40 @@ namespace SearchEverything
                 typeof(RecipeBook.Panel_Cooking_RefreshFoodList),
                 typeof(RecipeBook.Panel_Cooking_Update),
                 typeof(RecipeBook.Panel_Cooking_OnDestroy));
+            s_crafting = new Group();
+            if (!craftingConflict)
+                Crafting.CraftingPatches.AddRestSteps(s_harmony, s_crafting.Add);
+            s_groups = [s_inventory, s_container, s_cooking, s_crafting];
         }
 
-        internal static void EnsureCrafting()
+        private static Group ClassGroup(params System.Type[] types)
         {
-            if (s_crafting)
-                return;
-            s_crafting = true;
-            Crafting.CraftingPatches.ApplyRest(s_harmony);
+            var group = new Group();
+            foreach (var type in types)
+                group.Add(() => s_harmony.CreateClassProcessor(type).Patch());
+            return group;
         }
+
+        // true if a patch was applied this frame
+        internal static bool ApplyNextPatch()
+        {
+            foreach (var group in s_groups)
+            {
+                if (group.Done)
+                    continue;
+                group.ApplyNext();
+                return true;
+            }
+            return false;
+        }
+
+        internal static void EnsureInventory() => s_inventory.ApplyRest();
+
+        internal static void EnsureContainer() => s_container.ApplyRest();
+
+        internal static void EnsureCooking() => s_cooking.ApplyRest();
+
+        internal static void EnsureCrafting() => s_crafting.ApplyRest();
 
         private static void Patch(params System.Type[] types)
         {

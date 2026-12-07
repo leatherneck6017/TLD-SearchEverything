@@ -44,6 +44,15 @@ namespace SearchEverything.Inventory
             s_placeFrames = 2;
         }
 
+        // true only if the box was built this call
+        internal static bool Prebuild()
+        {
+            if (!InterfaceManager.TryGetPanel<Panel_Inventory>(out var panel) || panel == null)
+                return false;
+            s_panel = panel;
+            return s_search.Prebuild(ParentOf(panel), panel, BackgroundHint(panel));
+        }
+
         internal static void Close()
         {
             // stash before Close clears, for Enable(true, resetFilter: false) after ACTIONS

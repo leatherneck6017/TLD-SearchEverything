@@ -34,6 +34,15 @@ namespace SearchEverything.Inventory
             s_search.MaybeAutoFocus(Settings.AutoFocusContainer);
         }
 
+        // true only if the box was built this call
+        internal static bool Prebuild()
+        {
+            if (!InterfaceManager.TryGetPanel<Panel_Container>(out var panel) || panel == null)
+                return false;
+            s_panel = panel;
+            return s_search.Prebuild(ParentOf(panel), panel, BackgroundHint(panel));
+        }
+
         internal static void Close() => s_search.Close();
 
         internal static bool HoldOpen() => s_search.HoldOpen();

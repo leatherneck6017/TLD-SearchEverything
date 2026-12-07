@@ -63,6 +63,20 @@ namespace SearchEverything
             place?.Invoke();
         }
 
+        // builds the box ahead of the first open and leaves it hidden until Open shows it.
+        // true only if it was built this call
+        internal bool Prebuild(Transform parent, Component searchRoot, UISprite backgroundHint)
+        {
+            if (Box != null && Box.Root != null && Box.Root.transform.parent == parent)
+                return false;
+            Box?.Destroy();
+            Box = SearchBox.Create(parent, s_objectName, s_placeholder, searchRoot, backgroundHint, OnTextChanged, OnClearClicked);
+            if (Box == null)
+                return false;
+            Box.Root.SetActive(false);
+            return true;
+        }
+
         internal void MaybeAutoFocus(bool enabled)
         {
             if (enabled)
