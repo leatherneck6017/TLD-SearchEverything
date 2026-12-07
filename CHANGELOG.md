@@ -2,13 +2,13 @@
 
 All notable changes to **Search Everything** will be documented in this file.
 
-## [1.0.2] - 2026-12-07
+## [1.0.2] - 07-Dec-26
 
 ### Fixed
 
 - Fixed the big hitch the first time you open the backpack, the container transfer screen, the recipe book or the crafting menu. The setup those menus need now happens in the background a few seconds after a save loads, instead of while the menu opens.
 
-## [1.0.1] - 2026-12-02
+## [1.0.1] - 02-Dec-26
 
 ### Fixed
 
