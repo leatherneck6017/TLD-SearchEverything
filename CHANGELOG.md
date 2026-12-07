@@ -2,7 +2,7 @@
 
 All notable changes to **Search Everything** will be documented in this file.
 
-## [Unreleased]
+## [1.0.2] - 2026-12-07
 
 ### Fixed
 
