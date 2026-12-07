@@ -6,10 +6,7 @@ All notable changes to **Search Everything** will be documented in this file.
 
 ### Fixed
 
-- Cut the big hitch the first time the backpack, container transfer screen, recipe book or crafting menu opens. The patches each menu needs are now applied one per frame in the background a few seconds after a save loads, instead of all at once when the menu opens. If a menu is opened before its turn, it still applies its own patches right away.
-- The search boxes for the backpack, container transfer screen, recipe book and crafting menu, and the recipe book's ALL tab, are now built one per frame in the background after a save loads, instead of on the first open. A box lost when the interface reloads is rebuilt in the background too.
-- The input patches that block hotkeys while typing are now applied one per frame instead of two, which halves those small background bumps.
-- Later search boxes reuse the background sprite found for the first box instead of searching for it again.
+- Fixed the big hitch the first time you open the backpack, the container transfer screen, the recipe book or the crafting menu. The setup those menus need now happens in the background a few seconds after a save loads, instead of while the menu opens.
 
 ## [1.0.1] - 2026-12-02
 
