@@ -56,7 +56,7 @@ If Crafting Search is also installed, Search Everything leaves the crafting menu
 
 ## Requirements
 
-- The Long Dark v2.60
+- The Long Dark (tested on v2.61)
 - MelonLoader 0.7.2
 - ModSettings
 
